@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7c5d8">
+<title>Calendario dell'Avvento — Taylor x Giorgia</title>
+<style>
+:root{--pink:#f5bfd3;--deep:#a83d70;--ink:#55243b;--cream:#fff8fb;--rose:#e98bb0;--gold:#e8c879}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(circle at 15% 10%,#fff 0 2px,transparent 3px),radial-gradient(circle at 80% 22%,#fff8 0 2px,transparent 3px),linear-gradient(145deg,#fce5ee,#f5bfd3 48%,#f9dce8);background-size:120px 120px,170px 170px,auto}
+header{text-align:center;padding:30px 16px 18px}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font:600 11px Arial,sans-serif;color:#9e4c70}
+h1{font-size:clamp(27px,6vw,46px);margin:10px 0 5px;color:#8f315f;letter-spacing:.04em}
+h2{font-size:clamp(16px,3vw,21px);font-weight:normal;margin:0;color:#9d5274}
+.sub{font:13px Arial,sans-serif;margin:12px 0 0;color:#89536b}
+main{width:min(100% - 28px,980px);margin:0 auto 50px}
+.progress-wrap{background:#ffffffa8;border:1px solid #fff;border-radius:18px;padding:13px 16px;margin:14px auto 22px;box-shadow:0 8px 24px #a84c7020}
+.progress-line{height:10px;background:#f3d9e4;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#d95f91,#f3a6c4);border-radius:20px;transition:width .4s}
+.progress-meta{display:flex;justify-content:space-between;gap:8px;font:12px Arial,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.day{position:relative;min-width:0;aspect-ratio:1/1.08;border:1px solid #fff9;border-radius:17px;overflow:hidden;cursor:pointer;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 7px 17px #9c42631c;transition:transform .18s,filter .18s}
+.day:not(.locked):active{transform:scale(.97)}
+.day:before,.day:after{content:"";position:absolute;border-radius:50%;background:#ffffff35}
+.day:before{width:90px;height:90px;right:-30px;top:-25px}
+.day:after{width:60px;height:60px;left:-20px;bottom:-20px}
+.day .orn{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(26px,5vw,46px);opacity:.5;text-shadow:0 2px 10px #fff}
+.day .num{position:absolute;z-index:2;top:8px;left:10px;font:bold 17px Arial,sans-serif;color:#fff;text-shadow:0 1px 5px #6c2448}
+.day .label{position:absolute;z-index:2;bottom:9px;left:7px;right:7px;text-align:center;color:#fff;font:600 10px Arial,sans-serif;letter-spacing:.12em;text-shadow:0 1px 5px #6c2448}
+.day .lock{position:absolute;z-index:3;inset:0;display:grid;place-items:center;background:#54233d55;color:white;font-size:27px}
+.day.done{outline:2px solid #fff;outline-offset:1px}
+.day.done .label:after{content:"  ♥"}
+.day.special{box-shadow:0 0 0 2px #e6c46c,0 8px 22px #9c426344}
+.note{text-align:center;font:12px Arial,sans-serif;color:#88506a;margin:18px 0}
+.overlay{display:none;position:fixed;inset:0;z-index:10;background:#3c182bbd;padding:16px;overflow:auto;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{position:relative;width:min(100%,560px);max-height:92vh;overflow:auto;background:linear-gradient(155deg,#fffafd,#fce3ed);border:1px solid white;border-radius:23px;padding:24px 21px 22px;box-shadow:0 20px 70px #240d1d66}
+.close{position:absolute;right:13px;top:10px;border:0;background:#f5d3e1;color:#8e3b62;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
+.daytag{font:11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#a04e73}
+.modal h3{font-size:25px;margin:8px 38px 16px 0;color:#8d315d}
+.quote{font-size:18px;line-height:1.55;white-space:pre-line;text-align:center;padding:16px 10px;margin:10px 0 16px;color:#65324a;border-top:1px solid #edc3d5;border-bottom:1px solid #edc3d5}
+.quiz{background:#fff8fb;border-radius:16px;padding:15px;margin-top:12px}
+.quiz p{font:14px/1.5 Arial,sans-serif;margin:0 0 10px}
+input{width:100%;border:1px solid #e8b6ca;border-radius:12px;padding:13px;font-size:16px;background:white;color:#55243b;outline:none}
+input:focus{border-color:#b64e7b;box-shadow:0 0 0 3px #eebbd0}
+button.primary{margin-top:10px;width:100%;border:0;border-radius:12px;padding:13px;background:#b84d7c;color:white;font:bold 14px Arial,sans-serif;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+.feedback{font:13px Arial,sans-serif;min-height:20px;margin-top:9px;color:#8d315d}
+.message{display:none;background:#fff;border:1px solid #f0cbd9;border-radius:16px;padding:16px;margin-top:14px;font-size:16px;line-height:1.55;white-space:pre-wrap}
+.message.show{display:block}
+.heartscore{font:13px Arial,sans-serif;color:#9d426b;margin-top:10px}
+.footer{text-align:center;font:12px Arial,sans-serif;color:#90536e;padding:8px 0 25px}
+@media(max-width:600px){header{padding-top:25px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.day{border-radius:14px}.day .label{font-size:9px}.modal{padding:22px 16px 18px}.quote{font-size:17px}}
+@media(min-width:601px) and (max-width:780px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">un piccolo regalo pieno d'amore</div>
+ <h1>CALENDARIO DELL'AVVENTO</h1>
+ <h2>TAYLOR X GIORGIA</h2>
+ <p class="sub">Una frase per ogni giorno ✨</p>
+</header>
+<main>
+ <section class="progress-wrap">
+  <div class="progress-meta"><span>♥ I tuoi cuori</span><strong id="score">0 / 120</strong></div>
+  <div class="progress-line"><div class="progress-fill" id="bar"></div></div>
+ </section>
+ <section class="grid" id="grid" aria-label="Calendario"></section>
+ <p class="note">I giorni passati restano sempre aperti. Quelli futuri aspettano il loro momento. 💗</p>
+</main>
+<div class="footer">Fatto con amore, per te. 🍒</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+ <section class="modal">
+  <button class="close" id="close" aria-label="Chiudi">×</button>
+  <div class="daytag" id="daytag"></div>
+  <h3 id="heading"></h3>
+  <div class="quote" id="quote"></div>
+  <div class="quiz" id="quiz">
+   <p><b>Piccolo quiz:</b> da quale canzone di Taylor Swift è tratta questa frase?<br>Hai 3 tentativi. Se indovini, guadagni 5 cuori. ♥</p>
+   <input id="answer" type="text" placeholder="Scrivi il titolo della canzone…" autocomplete="off">
+   <button class="primary" id="submit">Conferma risposta</button>
+   <div class="feedback" id="feedback"></div>
+   <div class="heartscore" id="tries"></div>
+  </div>
+  <div class="message" id="message"></div>
+ </section>
+</div>
+<script>
+const days = [
+{q:"You know I adore you.",s:"Miss Americana & The Heartbreak Prince",m:"Spero che questo regalo/ stronzata ti tolga ogni dubbio su quanto io ti adori follemente"},
+{q:"This love is alive back from the dead.",s:"This Love",m:"Abbiamo superato tanti momenti difficili, ma siamo sempre qua, solo io e te, con la consapevolezza di tutto quello che c’è dietro"},
+{q:"Late in the night, the city's asleep\\nYour love is a secret I'm hoping, dreaming, dying to keep\\nChange my priorities\\nThe taste of your lips is my idea of luxury",s:"King of My Heart",m:"Farò di tutto per non farti mai del male"},
+{q:"Can I go where you go?",s:"Lover",m:"Spero sempre che mi porterai con te, in ogni scelta, in ogni fase di vita"},
+{q:"No, I'm not comin' to my senses\\nI know he's crazy, but he's the one I want",s:"But Daddy I Love Him",m:"Molti dicono che tutto questo è pazzia, ma non c’è niente di più bello nella mia vita"},
+{q:"'Cause I believe that we were supposed to find this\\nSo, even in a different life, you still would've been mine\\nWe would've been timeless",s:"Timeless",m:"Mi hai iniziato a far credere nel destino"},
+{q:"I once believed love would be burning red, but it's golden.",s:"Daylight",m:"Avevo un idea della amore, che sai benissimo qual era, che hai completamente stravolto, facendomi capire quanto è bello essere innamorati"},
+{q:"Sometimes, I wonder if you're gonna screw this up with me\\nBut you told Lucy you'd kill yourself if I ever leave\\nAnd I had said that to Jack about you, so I felt seen\\nEveryone we know understands why it's meant to be\\n'Cause we're crazy\\nSo tell me, who else is gonna know me?",s:"The Tortured Poets Department",m:"Te l’ho detto mille volte, ma come mi fai sentire importante te non l’ha mai fatto nessuno nella mia vita"},
+{q:"This love is difficult, but it's real\\nDon't be afraid, we'll make it out of this mess\\nIt's a love story, baby, just say, \"Yes\"",s:"Love Story",m:"So che molte volte non sono semplice, ma hai sempre resistito a questa cosa qua. Hai continuato a volermi nella tua vita. Impossibile non pensarci ogni volta che ti sento"},
+{q:"I want your midnights.",s:"New Year's Day",m:"Desidero passare ogni momento con te, ma se dovessi scegliere: sapere che nonostante una giornata di merda posso rifugiarmi in te la sera, sceglierei sempre mezzanotte"},
+{q:"I don't wanna look at anything else now that I saw you.",s:"Daylight",m:"Hai reso ogni donna, ogni persona noiosa. Averti al mio fianco in qualsiasi momento, lo migliorerebbe"},
+{q:"My reputation's never been worse, so\\nYou must like me for me",s:"Delicate",m:"Nonostante mi sia presentato e tu abbia visto tutti i miei difetti, hai deciso di rimanere, cosa senza prezzo"},
+{q:"And I'll tell you one thing, honey\\nI can take the upper hand and touch your body\\nFlip the script and leave you like a dumb house party\\nOr I might just love you 'til the end",s:"imgonnagetyouback",m:"Sono consapevole di tutte le opportunità che hai avuto, che hai e che avrai per mandarmi a fare in culo. Grazie per non averlo fatto"},
+{q:"You are the one I have been waiting for.",s:"King of My Heart",m:"Ho sempre sognato di trovare una persona da amare, che io potessi essere sincero nel dirlo. E l’ho trovata"},
+{q:"Autumn leaves fallin' down like pieces into place\\nAnd I can picture it after all these days",s:"All Too Well",m:"Abbiamo superato tutti i momenti difficili, tutti. L’autunno è passato per sempre, adesso ci sono 3 stagioni che vorrei vivere con te"},
+{q:"And I don't know why but with you I'd dance",s:"Fearless",m:"Con te ho voglia di fare anche le cose che non farei di solito, voglio essere me stesso con te al 100% e quindi anche danzare con te"},
+{q:"Don't care where the hell you've been (Been) 'cause now (Now) you're mine\\nIt's 'bout to be the sleepless night you've been dreaming of",s:"The Fate of Ophelia",m:"Non mi interessa il tuo passato, potresti anche essere un ex serial killer, ma come sei stata con me non mi farà mai cambiare idea su di te"},
+{q:"I want your complications too",s:"Paper Rings",m:"Voglio scoprirti il più possibile, voglio toglierti ogni strato di “finzione” possibile. Le complications ti rendono come sei, ovvero la donna per cui sto facendo tutto questo"},
+{q:"Is it cool that I said all that?\\nIs it chill that you're in my head?\\n'Cause I know that it's delicate (Delicate)\\nIs it cool that I said all that?\\nIs it too soon to do this yet?\\n'Cause I know that it's delicate",s:"Delicate",m:"A volte penso di esagerare e lo sai, ma tu ogni volta ti emozioni, ti vedo che ti piacciono che ti fanno felice. Penso che ci siamo trovati per questo"},
+{q:"I chose this cyclone with you.",s:"The Tortured Poets Department",m:"Qualsiasi cosa accada, tu mi avrai con te, ho scelto di rimanere e non me andrò durante le difficoltà. Siamo io e te, per sempre"},
+{q:"All that you ever wanted from me was sweet nothing",s:"Sweet Nothing",m:"Non mi hai chiesto niente, mi hai sempre dato anche quando ero morto e moscio. Non mi hai mai chiesto cose impossibili, non mi hai mai chiesto di cambiare, di essere qualcuno che non sono. Mi hai apprezzato così com’ero"},
+{q:"'Cause he took me out of my box\\nStole my tortured heart",s:"My Boy Only Breaks His Favorite Toys",m:"Mi hai fatto rinascere, veramente. Sotto ogni aspetto della mia vita. Sarà l’età ma il tuo zampino c’è eccome"},
+{q:"I think it's strange that you think I'm funny.",s:"Begin Again",m:"Per prepararci al gran finale di domani vado leggero. Ti faccio ridere, sono il tuo rinco, il tuo coglione. E io amo questa cosa."},
+{q:"And when I felt like I was an old cardigan\\nUnder someone's bed\\nYou put me on and said I was your favorite",s:"cardigan",m:"TI AMO. Non ti preoccupare che arriva un messaggio molto più bello adesso"}
+];
+const palettes=[["#e9a1bd","#c45d8d"],["#f2b8c9","#b95a83"],["#d99cbb","#9f5b88"],["#f0a8bd","#c46d9a"],["#e9b4d0","#a65d91"],["#f4c2cf","#c96d8b"]];
+const emojis=["✦","♥","✧","♡","✿","✧","❀","♥"];
+const $=id=>document.getElementById(id);
+const storageKey="taylorGiorgiaAdvent_v1";
+let state=JSON.parse(localStorage.getItem(storageKey)||'{}');
+let active=-1;
+function save(){localStorage.setItem(storageKey,JSON.stringify(state));renderProgress();renderGrid()}
+function normalize(v){return v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
+function unlocked(i){const now=new Date();return now.getMonth()===11 ? now.getDate()>=i+1 : (now.getMonth()>11 || now.getFullYear()>2026)}
+function renderProgress(){let score=days.reduce((a,d,i)=>a+(state[i]?.won?5:0),0);$("score").textContent=score+" / 120";$("bar").style.width=(score/120*100)+"%"}
+function renderGrid(){
+ const grid=$("grid");grid.innerHTML="";
+ days.forEach((d,i)=>{const b=document.createElement("button");b.className="day"+(state[i]?.won?" done":"")+(i===23?" special":"")+(unlocked(i)?"":" locked");b.style.setProperty("--c1",palettes[i%palettes.length][0]);b.style.setProperty("--c2",palettes[i%palettes.length][1]);b.innerHTML=`<span class="num">${i+1}</span><span class="orn">${i===23?"♛":emojis[i%emojis.length]}</span><span class="label">${i===23?"IL GRAN FINALE":"TAYLOR • GIORGIA"}</span>${unlocked(i)?"":'<span class="lock">🔒</span>'}`;b.disabled=!unlocked(i);b.addEventListener("click",()=>openDay(i));grid.appendChild(b)})
+}
+function openDay(i){
+ if(!unlocked(i))return;active=i;const d=days[i],st=state[i]||{tries:0,won:false,finished:false};
+ $("daytag").textContent="Giorno "+(i+1)+" • "+(i===23?"24 dicembre":"Dicembre");
+ $("heading").textContent=i===23?"Per te, Giorgia ♥":"Una frase per te";
+ $("quote").textContent=d.q;
+ $("overlay").classList.add("show");
+ $("answer").value="";$("feedback").textContent="";
+ const finished=st.finished||st.won;
+ $("quiz").style.display=finished?"none":"block";
+ $("message").textContent=d.m;$("message").classList.toggle("show",finished);
+ $("tries").textContent="Tentativi rimasti: "+(3-st.tries);
+ $("submit").disabled=false;
+}
+function submitAnswer(){
+ if(active<0)return;const d=days[active],st=state[active]||{tries:0,won:false,finished:false};if(st.finished||st.won)return;
+ const val=$("answer").value.trim();if(!val){$("feedback").textContent="Scrivi il titolo della canzone 💗";return}
+ st.tries++;
+ if(normalize(val)===normalize(d.s)){
+  st.won=true;st.finished=true;$("feedback").textContent="Esatto! Hai conquistato 5 cuori! ♥";
+ }else if(st.tries>=3){
+  st.finished=true;$("feedback").textContent="Tentativi terminati! Niente cuori oggi, ma ecco il tuo messaggio. 💗";
+ }else{$("feedback").textContent="Non è questa… Riprova!";$("tries").textContent="Tentativi rimasti: "+(3-st.tries)}
+ state[active]=st;save();
+ if(st.finished){$("quiz").style.display="none";$("message").classList.add("show")}
+}
+$("submit").addEventListener("click",submitAnswer);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submitAnswer()});
+$("close").addEventListener("click",()=>$("overlay").classList.remove("show"));
+$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))$("overlay").classList.remove("show")});
+renderGrid();renderProgress();
+</script>
+</body></html>
